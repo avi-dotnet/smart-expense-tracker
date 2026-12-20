@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Expense Tracker — Abhishek Rana</title>
+<style>
+:root{--bg:#0b1220;--card:#121c30;--text:#e8eefc;--muted:#9fb0d0;--accent:#4f8cff;--a2:#38d9a9;--bad:#ff5c7a}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:960px;margin:0 auto;padding:32px 18px 52px}h1{font-size:1.8rem}.sub{color:var(--muted);margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid #1e2c47;border-radius:14px;padding:18px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}input,select{width:100%;background:#0d1729;border:1px solid #24365a;color:var(--text);border-radius:9px;padding:9px 11px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:7px 5px;border-bottom:1px solid #1e2c47;text-align:left}th{color:var(--muted)}
+.del{color:var(--bad);cursor:pointer;background:none;border:0;font-size:1rem}
+.kpi b{font-size:1.5rem;display:block}.kpi span{color:var(--muted);font-size:.85rem}
+.bar{height:10px;background:#18263f;border-radius:99px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--a2)}
+.insight{background:#0d1729;border:1px solid #24365a;border-radius:9px;padding:10px 12px;margin-top:10px;font-size:.92rem}
+footer{color:var(--muted);margin-top:24px;font-size:.88rem}footer a{color:var(--accent)}
+</style></head><body><div class="wrap">
+<h1>💰 Smart Expense Tracker</h1><p class="sub">Track spending with instant category insights — data stays in your browser. A product-UI demo by <a href="https://avi-dotnet.github.io" style="color:var(--a2)">Abhishek Rana</a>.</p>
+<div class="grid">
+<div class="card"><h3>Add expense</h3>
+<label>Description</label><input id="desc" placeholder="e.g. Groceries">
+<label>Amount (₹)</label><input id="amt" type="number" min="1" placeholder="500">
+<label>Category</label><select id="cat"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Other</option></select>
+<button class="btn" onclick="add()">Add expense</button>
+<div class="kpi" style="margin-top:18px"><span>Total this month</span><b id="total">₹0</b></div>
+<div id="insights"></div></div>
+<div class="card"><h3>Spending by category</h3><div id="cats"></div>
+<h3 style="margin-top:14px">Recent expenses</h3><table><thead><tr><th>Item</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<footer>Vanilla JS + localStorage · <a href="https://github.com/avi-dotnet">github.com/avi-dotnet</a></footer></div>
+<script>
+let items=JSON.parse(localStorage.getItem('expenses')||'[{"d":"Groceries","a":2400,"c":"Food"},{"d":"Petrol","a":1500,"c":"Transport"},{"d":"Electricity bill","a":980,"c":"Bills"},{"d":"Movie night","a":600,"c":"Entertainment"}]');
+function save(){localStorage.setItem('expenses',JSON.stringify(items))}
+function add(){const d=document.getElementById('desc').value.trim(),a=+document.getElementById('amt').value,c=document.getElementById('cat').value;if(!d||!a)return;items.unshift({d,a,c});save();render();document.getElementById('desc').value='';document.getElementById('amt').value=''}
+function del(i){items.splice(i,1);save();render()}
+function render(){const tot=items.reduce((s,x)=>s+x.a,0);document.getElementById('total').textContent='₹'+tot.toLocaleString('en-IN');
+const by={};items.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);const max=Math.max(...Object.values(by),1);
+document.getElementById('cats').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div style="font-size:.9rem">${c} — ₹${v.toLocaleString('en-IN')} (${Math.round(v/tot*100)}%)</div><div class="bar"><i style="width:${v/max*100}%"></i></div>`).join('')||'<p style="color:var(--muted)">No expenses yet.</p>';
+document.getElementById('rows').innerHTML=items.slice(0,10).map((x,i)=>`<tr><td>${x.d}</td><td>${x.c}</td><td>₹${x.a.toLocaleString('en-IN')}</td><td><button class="del" onclick="del(${i})">✕</button></td></tr>`).join('');
+const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+document.getElementById('insights').innerHTML=top?`<div class="insight">💡 Insight: <b>${top[0]}</b> is your biggest spend at ${Math.round(top[1]/tot*100)}% of the month. Cutting it by 15% saves ₹${Math.round(top[1]*0.15).toLocaleString('en-IN')}.</div>`:''}
+render();
+</script></body></html>
