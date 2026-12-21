@@ -3,6 +3,7 @@
 A clean personal-finance web app: add expenses, see category breakdowns, and get an instant savings insight. All data stays in the browser via localStorage.
 
 **Live demo:** https://avi-dotnet.github.io/smart-expense-tracker/
+**Cloudflare mirror:** https://abhishek-smart-expense-tracker.pages.dev/
 
 ## Features
 - Add/delete expenses with categories
